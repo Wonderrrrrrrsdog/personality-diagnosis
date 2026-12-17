@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17172b">
+<title>あなたは誰？ | 당신은 누구인가요?</title>
+<style>
+:root{color-scheme:dark;--bg:#10101d;--panel:#1b1b30;--muted:#aaa9c3;--accent:#a78bfa;--accent2:#67e8d2;--line:#34334f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#30254d 0%,#17172b 45%,#10101d 100%);color:#f7f5ff;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;display:flex;justify-content:center;padding:24px 14px}
+main{width:min(100%,560px);margin:auto}
+.card{background:rgba(27,27,48,.94);border:1px solid var(--line);border-radius:26px;padding:clamp(22px,6vw,36px);box-shadow:0 22px 70px #0006}
+.eyebrow{text-align:center;color:var(--accent2);letter-spacing:.18em;font-size:.72rem;font-weight:800}
+h1{text-align:center;font-size:clamp(2rem,8vw,3rem);margin:8px 0 2px;letter-spacing:.04em}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 26px;font-size:1.05rem}
+.rule{height:1px;background:var(--line);margin:22px 0}
+.progressrow{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.track{height:7px;background:#35334d;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+.qnum{font-size:.8rem;color:var(--accent2);font-weight:800;letter-spacing:.15em;margin:28px 0 12px}
+.question{display:block!important;visibility:visible!important;min-height:3em;color:#f7f5ff!important;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.65;font-weight:750;margin:0 0 10px;white-space:normal;overflow-wrap:anywhere}
+.korean{display:block!important;visibility:visible!important;min-height:2em;color:#c1bddb!important;font-size:1rem;line-height:1.7;margin:0 0 26px;white-space:normal;overflow-wrap:anywhere}
+.buttons{display:grid;gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:15px;padding:16px 18px;font-weight:750;font-size:1rem;transition:transform .12s,filter .12s}
+button:active{transform:scale(.985)}
+.yes{background:linear-gradient(110deg,#a78bfa,#8b7cf6);color:#171326}
+.no{background:#292941;border:1px solid #494765;color:#f5f2ff}
+.small{text-align:center;color:var(--muted);font-size:.78rem;line-height:1.7;margin:20px 0 0}
+.result{text-align:center;padding:16px 0 4px}
+.result-mark{font-size:3rem}
+.result-label{color:var(--accent2);font-size:.8rem;letter-spacing:.18em;font-weight:800}
+.result-name{font-size:clamp(2rem,9vw,3rem);margin:12px 0 4px}
+.result-ko{color:#c1bddb;font-size:1.2rem;margin:0}
+.result-desc{color:var(--muted);line-height:1.8;margin:22px 0}
+.restart{width:100%;background:linear-gradient(110deg,var(--accent),var(--accent2));color:#171326;margin-top:12px}
+.back{background:transparent;color:var(--muted);padding:10px;font-size:.9rem;margin-top:8px}
+.hidden{display:none}
+footer{text-align:center;color:#85839e;font-size:.72rem;margin:16px 0}
+</style>
+</head>
+<body>
+<main>
+<section class="card">
+  <div class="eyebrow">PERSONALITY TEST · 성격 진단</div>
+  <h1>あなたは誰？</h1>
+  <p class="subtitle">당신은 누구인가요?</p>
+  <div class="rule"></div>
+  <section id="quiz">
+    <div class="progressrow"><span>質問 / 질문</span><span id="count">1 / 11</span></div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+    <div class="qnum" id="qnum">QUESTION 01</div>
+    <p class="question" id="question">リアルでもコミュ力は人並みにはあると思う</p>
+    <p class="korean" id="korean">현실에서도 사교성은 보통 수준은 된다고 생각한다</p>
+    <div class="buttons">
+      <button class="yes" id="yes">はい / 네</button>
+      <button class="no" id="no">いいえ / 아니요</button>
+    </div>
+    <p class="small">回答に応じて次の質問へ進みます。<br>답변에 따라 다음 질문으로 이동합니다.</p>
+    <div style="text-align:center"><button class="back hidden" id="back">一つ戻る / 이전 질문</button></div>
+  </section>
+  <section id="result" class="result hidden" aria-live="polite">
+    <div class="result-mark">✦</div>
+    <div class="result-label">YOUR RESULT · 진단 결과</div>
+    <h2 class="result-name" id="resultName"></h2>
+    <p class="result-ko" id="resultKo"></p>
+    <p class="result-desc">あなたの診断結果はこちら！<br>당신의 진단 결과입니다!</p>
+    <button class="restart" id="restart">もう一度診断する / 다시 진단하기</button>
+  </section>
+</section>
+<footer>あなたは誰？ · 당신은 누구인가요?</footer>
+</main>
+<script>
+const questions = {
+ "1": {jp:"リアルでもコミュ力は人並みにはあると思う",ko:"현실에서도 사교성은 보통 수준은 된다고 생각한다",yes:"2",no:"3"},
+ "2": {jp:"自分は人並みの理性を持っていると思う",ko:"나는 보통 사람 정도의 이성을 가지고 있다고 생각한다",yes:"4",no:"5"},
+ "3": {jp:"好きが暴走してしまうことがある",ko:"좋아하는 마음이 지나쳐 버릴 때가 있다",yes:"6",no:"7"},
+ "4": {jp:"いつか感情を露わにするくらいなら嫌いになってしまった方が良いかもと考えたことがある",ko:"언젠가 감정을 드러낼 바에는 차라리 싫어하는 편이 나을지도 모른다고 생각한 적이 있다",yes:"B",no:"K"},
+ "5": {jp:"一度嫌いになるとそれから思いは変わりにくい",ko:"한번 싫어하게 되면 그 마음은 좀처럼 바뀌지 않는다",yes:"C",no:"3"},
+ "6": {jp:"怒りを抑えられず感情的になってしまうことがままある",ko:"화를 참지 못하고 감정적으로 변할 때가 종종 있다",yes:"8",no:"9"},
+ "7": {jp:"自分は情緒不安定な方だ",ko:"나는 감정 기복이 심한 편이다",yes:"10",no:"G"},
+ "8": {jp:"伝えたい言葉を素直にできない",ko:"전하고 싶은 말을 솔직하게 표현하지 못한다",yes:"A",no:"I"},
+ "9": {jp:"自分の声をネットに載せることに強い抵抗がある",ko:"내 목소리를 인터넷에 올리는 것에 강한 거부감이 있다",yes:"F",no:"11"},
+ "10": {jp:"感情を表すために顔文字をたくさん使ってしまう",ko:"감정을 표현하기 위해 이모티콘을 많이 사용한다",yes:"D",no:"E"},
+ "11": {jp:"好きなことで直ぐ不安になる",ko:"좋아하는 일에 금방 불안해진다",yes:"J",no:"H"}
+};
+const people = {
+ A:["みかんさん","미캉님"], B:["くれはさん","쿠레하님"],
+ C:["GERAさん","GERA님"], D:["ソラさん","소라님"],
+ E:["胡蝶 蘭さん","코초란님"], F:["LumiEMONNさん","LumiEMONN님"],
+ G:["れみれみさん","레미레미님"], H:["すずさん","스즈님"],
+ I:["屍さん","시카바네님"], J:["777さん","777님"],
+ K:["パイナポさん","파이나포님"]
+};
+let current="1", history=[], result="";
+const $=id=>document.getElementById(id);
+function render(){
+  $("quiz").classList.remove("hidden"); $("result").classList.add("hidden");
+  const q=questions[current];
+  $("count").textContent=current+" / 11";
+  $("qnum").textContent="QUESTION "+String(current).padStart(2,"0");
+  $("progress").style.width=(Number(current)/11*100)+"%";
+  const questionNode=document.getElementById("question"); const koreanNode=document.getElementById("korean");\n  if(!questionNode || !koreanNode){ throw new Error("質問表示欄が見つかりません"); }\n  questionNode.textContent=q.jp; koreanNode.textContent=q.ko;
+  $("back").classList.toggle("hidden",history.length===0);
+}
+function answer(choice){
+  const q=questions[current], next=q[choice];
+  history.push({current,choice});
+  if(people[next]) showResult(next);
+  else {current=next;render();}
+}
+function showResult(code){
+  result=code;
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  $("resultName").textContent=people[code][0];
+  $("resultKo").textContent=people[code][1];
+}
+$("yes").addEventListener("click",()=>answer("yes"));
+$("no").addEventListener("click",()=>answer("no"));
+$("back").addEventListener("click",()=>{
+  if(!history.length)return;
+  const prev=history.pop(); current=prev.current; result=""; render();
+});
+$("restart").addEventListener("click",()=>{current="1";history=[];result="";render();});
+render();
+</script>
+</body>
+</html>
